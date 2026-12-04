@@ -1,0 +1,1083 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b0e22">
+<title>Furrys Company — Leite Furry</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   TEMA NOTURNO LOFI
+   ========================================================= */
+:root{
+  --bg0:#0b0e22; --text:#ece9ff; --muted:#a29fd0;
+  --glass:rgba(255,255,255,.06); --glass2:rgba(255,255,255,.1); --border:rgba(255,255,255,.12);
+  --accent:#b39dff; --accent2:#f6a6c1; --warm:#ffd59a; --danger:#ff8a9a;
+  --ink:#17142e; --field:rgba(255,255,255,.05); --bottle:#1c1a44;
+  --radius:20px; --ease:cubic-bezier(.2,.8,.2,1);
+}
+body[data-role="adm"]{--accent:#a99bff;--accent2:#7cc4ff}
+body[data-role="func"]{--accent:#7fd1c7;--accent2:#9ab8ff}
+body[data-role="cli"]{--accent:#ffb38a;--accent2:#f6a6c1}
+/* Tema preto e branco */
+body.pb{--bg0:#000;--text:#fff;--muted:#bdbdbd;--glass:rgba(255,255,255,.04);--glass2:rgba(255,255,255,.08);--border:rgba(255,255,255,.35);
+  --accent:#fff;--accent2:#cfcfcf;--warm:#fff;--danger:#fff;--ink:#000;--field:rgba(255,255,255,.04);--bottle:#0a0a0a}
+body.pb img{filter:grayscale(1)}
+body.pb #sky{filter:grayscale(1) brightness(.7)}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg0);color:var(--text);min-height:100vh;overflow-x:hidden;transition:background .5s,color .5s}
+h1,h2,h3{margin:.2em 0;font-weight:900;letter-spacing:.2px}
+::selection{background:var(--accent);color:var(--ink)}
+
+/* ---------- Céu noturno animado ---------- */
+#sky{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(180deg,#0a0c20 0%,#15153a 40%,#2b2152 75%,#4a2f5e 100%);transition:filter .5s}
+.star{position:absolute;border-radius:50%;background:#fff;animation:twinkle var(--d,4s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+.moon{position:absolute;top:8%;right:10%;width:92px;height:92px;border-radius:50%;
+  background:radial-gradient(circle at 62% 58%,rgba(0,0,0,.08) 0 9px,transparent 10px),radial-gradient(circle at 38% 72%,rgba(0,0,0,.06) 0 6px,transparent 7px),radial-gradient(circle at 45% 32%,rgba(0,0,0,.05) 0 5px,transparent 6px),radial-gradient(circle at 35% 35%,#fffbea,#f3e6c2 60%,#dccb9c);
+  box-shadow:0 0 40px 10px rgba(255,240,200,.22),0 0 140px 50px rgba(180,160,255,.14);animation:moonFloat 12s ease-in-out infinite}
+.cloud{position:absolute;left:0;height:56px;border-radius:999px;background:rgba(190,175,255,.08);filter:blur(16px);animation:cloud linear infinite}
+.cloud.c1{top:14%;width:340px;animation-duration:130s;animation-delay:-20s}
+.cloud.c2{top:28%;width:260px;animation-duration:170s;animation-delay:-90s}
+.cloud.c3{top:6%;width:440px;animation-duration:210s;animation-delay:-150s}
+.shooting{position:absolute;top:10%;left:8%;width:140px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#fff);opacity:0;animation:shoot 13s ease-in infinite 4s}
+.city{position:absolute;left:0;bottom:0;width:100%;height:30vh;min-height:150px}
+.bld-far{fill:#1d1b47}
+.bld{fill:#0a0b1f}
+.win{fill:#ffd59a;opacity:.7}
+.win.flick{animation:flick 6s infinite}
+.ff{position:absolute;width:4px;height:4px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 10px 3px rgba(255,220,140,.6);
+  animation:drift var(--t,14s) ease-in-out infinite,blink var(--b,3s) ease-in-out infinite;animation-delay:var(--dl,0s)}
+/* Granulado lofi */
+.grain{position:fixed;inset:-50%;z-index:300;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation:grain 1.2s steps(6) infinite}
+
+/* ---------- Componentes ---------- */
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;padding:11px 18px;color:var(--ink);
+  background:linear-gradient(135deg,var(--accent),var(--accent2));box-shadow:0 8px 22px -8px var(--accent);
+  transition:transform .25s var(--ease),box-shadow .3s,filter .2s,background .4s;position:relative;overflow:hidden}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
+button:hover{transform:translateY(-2px);box-shadow:0 12px 30px -8px var(--accent)}
+button:hover::after{transform:translateX(120%)}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+button.ghost{background:var(--glass);color:var(--text);border:1px solid var(--border);box-shadow:none;backdrop-filter:blur(8px)}
+button.ghost:hover{background:var(--glass2)}
+button.danger{background:linear-gradient(135deg,#ff8a9a,#ffb38a);box-shadow:0 8px 22px -8px #ff8a9a}
+body.pb button.danger{background:#fff}
+button.small{padding:7px 12px;font-size:.85rem;border-radius:11px}
+button.full{width:100%}
+
+input,textarea,select{width:100%;font:inherit;padding:11px 13px;border:1px solid var(--border);border-radius:12px;background:var(--field);color:var(--text);margin-top:6px;transition:border-color .25s,box-shadow .25s,background .25s}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.7}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 22%,transparent);background:rgba(255,255,255,.08)}
+select option{background:#1a1840;color:#fff}
+input[type=file]{padding:8px}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;border:0;border-radius:9px;padding:6px 12px;margin-right:10px;background:var(--glass2);color:var(--text);cursor:pointer}
+textarea{min-height:90px;resize:vertical}
+label,.field-title{display:block;font-weight:700;font-size:.9rem;margin-top:14px;text-align:left;color:var(--text)}
+
+.card{background:var(--glass);border:1px solid var(--border);border-radius:var(--radius);padding:20px;
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 14px 40px -12px rgba(0,0,0,.55);
+  transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.lift:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--accent) 45%,transparent);box-shadow:0 18px 50px -14px color-mix(in srgb,var(--accent) 50%,transparent)}
+.muted{color:var(--muted);font-size:.92rem}
+.sec{margin:6px 0 2px;font-size:1.55rem}
+.sec-sub{margin:0 0 16px}
+.hidden{display:none!important}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.row-between{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.stars-r{color:var(--warm);letter-spacing:2px}
+
+/* Anel giratório (logos) */
+.ring{position:relative;border-radius:50%;padding:6px;flex-shrink:0}
+.ring::before{content:"";position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,var(--accent),transparent 35%,var(--accent2),transparent 75%,var(--accent));animation:spin 6s linear infinite}
+.ring img{position:relative;display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;border:4px solid #0d0f26}
+
+/* ---------- Login ---------- */
+#login{position:relative;z-index:1;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.login-card{width:100%;max-width:400px;text-align:center;padding:30px 26px;animation:rise .9s var(--ease) both}
+.login-card .ring{width:170px;height:170px;margin:0 auto 6px;animation:float 6s ease-in-out infinite;box-shadow:0 0 70px -10px var(--accent)}
+.tagline{color:var(--muted);margin:2px 0 6px;font-size:.95rem}
+.err{color:var(--danger);min-height:20px;font-weight:800;margin:12px 0 0}
+.shake{animation:shake .45s}
+.hint{font-size:.8rem;color:var(--muted);margin-top:16px;line-height:1.6}
+.theme-login{position:absolute;top:16px;right:16px;z-index:2}
+#login.leaving .login-card,#login.leaving .theme-login{animation:leave .6s var(--ease) forwards}
+
+/* ---------- Splash (entrada nas áreas) ---------- */
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  opacity:0;pointer-events:none;transition:opacity .6s;text-align:center;padding:20px}
+#splash.show{opacity:1;pointer-events:all}
+#splash.adm{--accent:#a99bff;--accent2:#7cc4ff;background:radial-gradient(circle at 50% 42%,rgba(169,155,255,.35),rgba(8,9,26,.94) 65%)}
+#splash.func{--accent:#7fd1c7;--accent2:#9ab8ff;background:radial-gradient(circle at 50% 42%,rgba(127,209,199,.32),rgba(8,9,26,.94) 65%)}
+#splash.cli{--accent:#ffb38a;--accent2:#f6a6c1;background:radial-gradient(circle at 50% 42%,rgba(255,179,138,.32),rgba(8,9,26,.94) 65%)}
+body.pb #splash{--accent:#fff;--accent2:#999;background:rgba(0,0,0,.95)}
+#splash .ring{width:min(230px,56vw);height:min(230px,56vw);padding:8px;box-shadow:0 0 120px -10px var(--accent)}
+#splash.show .ring{animation:pop 1.1s cubic-bezier(.2,1.4,.4,1) both}
+#splash.show .ring::before{animation-duration:2.2s}
+.kicker{margin:10px 0 0;text-transform:uppercase;letter-spacing:4px;font-size:.8rem;font-weight:800;color:var(--accent)}
+#splash h2{color:#fff;font-size:clamp(1.3rem,4.5vw,2rem);margin:0}
+#splash.show .kicker{animation:rise .7s .45s both}
+#splash.show h2{animation:rise .8s .6s both}
+#splash .track{width:min(240px,66vw);height:5px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:8px}
+#splash.show .track{animation:rise .6s .8s both}
+#splash .track::after{content:"";display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+#splash.show .track::after{animation:load 2s .5s var(--ease) forwards}
+
+/* ---------- App ---------- */
+#app{position:relative;z-index:1;min-height:100vh}
+#app.enter .top{animation:drop .9s var(--ease) both}
+#app.enter .tabs-wrap{animation:rise .9s .15s var(--ease) both}
+.top{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 20px;background:rgba(12,13,36,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+body.pb .top{background:rgba(0,0,0,.7)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand .ring{width:56px;height:56px;padding:3px}
+.brand .ring img{border-width:2px}
+.brand strong{display:block;font-size:1.08rem;font-weight:900}
+.top-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{background:var(--glass);border:1px solid var(--border);border-radius:99px;padding:7px 14px;font-weight:800;font-size:.88rem;white-space:nowrap}
+.clock{color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+.icon{position:relative;background:var(--glass);color:var(--text);border:1px solid var(--border);box-shadow:none;padding:6px 12px;font-size:1.05rem;overflow:visible}
+.icon::after{display:none}
+.badge{position:absolute;top:-7px;right:-7px;background:linear-gradient(135deg,#ff8a9a,#ffb38a);color:var(--ink);border-radius:99px;font-size:.7rem;font-weight:900;padding:2px 7px;animation:pulse 2s infinite}
+body.pb .badge{background:#fff}
+
+.tabs-wrap{max-width:1100px;margin:16px auto 0;padding:0 20px}
+.tabs{position:relative;display:inline-flex;gap:4px;padding:6px;max-width:100%;overflow-x:auto;scrollbar-width:none;
+  background:var(--glass);border:1px solid var(--border);border-radius:18px;backdrop-filter:blur(12px)}
+.tabs::-webkit-scrollbar{display:none}
+.tab-ind{position:absolute;top:6px;bottom:6px;left:0;width:0;border-radius:13px;background:linear-gradient(135deg,var(--accent),var(--accent2));
+  box-shadow:0 6px 20px -6px var(--accent);transition:transform .5s var(--ease),width .5s var(--ease)}
+.tab{position:relative;z-index:1;background:transparent;box-shadow:none;color:var(--muted);padding:9px 16px;border-radius:13px;white-space:nowrap;transition:color .35s}
+.tab::after{display:none}
+.tab:hover{transform:none;box-shadow:none;color:var(--text)}
+.tab.active{color:var(--ink)}
+.tab .ti{margin-right:6px}
+.tab .ts{display:none}
+main{max-width:1100px;margin:0 auto;padding:20px 20px 60px}
+#view .card{animation:fadeUp .7s var(--ease) both;animation-delay:calc(var(--i,0) * 70ms)}
+#view .sec,#view .sec-sub{animation:fadeUp .6s var(--ease) both}
+
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.emp{text-align:center}
+.emp p{font-size:.92rem;min-height:40px}
+.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;
+  background:linear-gradient(135deg,var(--accent),var(--accent2));color:var(--ink);font-weight:900;font-size:1.3rem;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.avatar.big{width:112px;height:112px;font-size:2.2rem}
+.emp .avatar{width:78px;height:78px;transition:transform .5s var(--ease)}
+.emp:hover .avatar{transform:scale(1.08) rotate(-4deg)}
+.pv{display:inline-block}
+.photo-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.narrow{max-width:620px;margin:0 auto}
+
+/* Garrafa de leite animada */
+.bottle-wrap{width:78px;margin:4px auto 12px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.4))}
+.neck{width:34px;height:18px;margin:0 auto;border:3px solid rgba(255,255,255,.55);border-bottom:none;border-radius:7px 7px 0 0;position:relative}
+.neck::before{content:"";position:absolute;left:-5px;right:-5px;top:-10px;height:10px;border-radius:5px;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.bottle{position:relative;height:110px;border:3px solid rgba(255,255,255,.55);border-radius:20px 20px 24px 24px;overflow:hidden;background:var(--bottle)}
+.bottle::after{content:"";position:absolute;top:10px;left:8px;width:8px;height:60%;border-radius:8px;background:rgba(255,255,255,.18)}
+.liquid{position:absolute;left:0;right:0;bottom:0;height:var(--lvl);overflow:hidden;transition:height 1.2s var(--ease)}
+.liquid.padrao{background:linear-gradient(#ffffff,#e9e4ff)}
+.liquid.tutti{background:linear-gradient(#ffd0e0,#f39ab9)}
+.liquid.chocolate{background:linear-gradient(#b07a5f,#7a4b36)}
+body.pb .liquid{background:#fff}
+.liquid::before{content:"";position:absolute;left:50%;top:0;width:240px;height:240px;margin-left:-120px;margin-top:-233px;border-radius:43%;background:var(--bottle);animation:spin 7s linear infinite}
+.liquid i{position:absolute;bottom:4px;width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.75);animation:bubble 3.6s ease-in infinite}
+.liquid i:nth-child(1){left:28%}
+.liquid i:nth-child(2){left:55%;animation-delay:1.2s;width:4px;height:4px}
+.liquid i:nth-child(3){left:72%;animation-delay:2.3s}
+
+.flavor{text-align:center}
+.big-num{display:block;font-size:2.6rem;font-weight:900;line-height:1;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.prod{text-align:center}
+.preco{font-size:1.5rem;font-weight:900;margin:6px 0;color:var(--warm)}
+.prod form{text-align:left}
+
+.stack{display:flex;flex-direction:column;gap:14px}
+.req-head{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.req-head .who{display:flex;gap:12px;align-items:center}
+.st{padding:5px 12px;border-radius:99px;font-size:.78rem;font-weight:900;color:var(--ink);background:var(--accent)}
+.st-pendente,.st-encomendar{background:#ffd28a}
+.st-recusada{background:#ff9aa8}
+.st-aguardando{background:#c7b5ff}
+.st-enviado{background:#8fd3ff}
+.st-avaliada,.st-recebido{background:#9be3c4}
+.st-pendente,.st-encomendar,.st-aguardando{animation:breathe 2.4s ease-in-out infinite}
+body.pb .st{background:#fff!important;color:#000}
+.motivo,.avaliacao{background:rgba(255,255,255,.04);border:1px solid var(--border);border-left:4px solid var(--accent);padding:11px 13px;border-radius:12px;margin-top:12px}
+.avaliacao{border-left-color:var(--warm)}
+.notif-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.notif{cursor:pointer;position:relative}
+.notif p{margin:0 0 6px;padding-right:18px}
+.notif.unread{border-color:color-mix(in srgb,var(--accent) 50%,transparent)}
+.notif.unread::after{content:"";position:absolute;top:18px;right:18px;width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:ping 1.8s infinite}
+
+/* Estado vazio */
+.empty{text-align:center;padding:40px 20px}
+.zz{font-size:2.8rem;position:relative;display:inline-block;color:var(--warm);animation:float 5s ease-in-out infinite}
+.zz span{position:absolute;top:-6px;right:-14px;font-size:1rem;font-weight:900;color:var(--muted);opacity:0;animation:zz 3s infinite}
+.zz span:nth-child(2){animation-delay:1s}
+.zz span:nth-child(3){animation-delay:2s}
+
+/* Estrelas de avaliação */
+.star-pick{display:inline-flex;flex-direction:row-reverse;gap:2px;margin-top:4px}
+.star-pick input{position:absolute;opacity:0;pointer-events:none;width:0}
+.star-pick label{display:inline-block;margin:0;font-size:2.1rem;line-height:1;cursor:pointer;color:rgba(255,255,255,.18);transition:color .2s,transform .2s}
+.star-pick label:hover,.star-pick label:hover~label,.star-pick input:checked~label{color:var(--warm)}
+.star-pick label:hover{transform:scale(1.2) rotate(-8deg)}
+.star-pick input:checked+label{animation:starPop .4s var(--ease)}
+
+/* Modal, toast e faíscas */
+#modal-root .backdrop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(5,6,20,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadeIn .3s both}
+.modal{width:100%;max-width:480px;max-height:90vh;overflow:auto;background:rgba(24,22,56,.85);animation:modalIn .5s var(--ease) both}
+body.pb .modal{background:rgba(0,0,0,.92)}
+.mhead{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#toast{position:fixed;left:50%;bottom:26px;z-index:200;transform:translate(-50%,170px);max-width:90vw;text-align:center;
+  padding:13px 20px;border-radius:16px;font-weight:800;color:var(--text);background:rgba(24,22,56,.9);border:1px solid var(--border);
+  border-left:4px solid var(--accent);backdrop-filter:blur(12px);box-shadow:0 14px 40px -10px rgba(0,0,0,.6);transition:transform .5s var(--ease)}
+#toast.show{transform:translate(-50%,0)}
+body.pb #toast{background:#000}
+.spark{position:fixed;z-index:250;width:8px;height:8px;border-radius:50%;pointer-events:none;box-shadow:0 0 10px currentColor}
+
+/* ---------- Mobile ---------- */
+@media (max-width:760px){
+  .two{grid-template-columns:1fr}
+  .moon{width:62px;height:62px;top:6%;right:8%}
+  .top{padding:10px 14px}
+  .brand .ring{width:46px;height:46px}
+  .brand strong{font-size:.95rem}
+  .top-actions{width:100%;justify-content:flex-end}
+  .tabs-wrap{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(12,13,36,.75);backdrop-filter:blur(16px);border-top:1px solid var(--border)}
+  body.pb .tabs-wrap{background:rgba(0,0,0,.85)}
+  .tabs{display:flex;width:100%;border:none;background:transparent;padding:4px}
+  .tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:.68rem;padding:7px 2px;line-height:1.1}
+  .tab .ti{margin:0;font-size:1.15rem}
+  .tab .tl{display:none}
+  .tab .ts{display:block}
+  .tab-ind{top:4px;bottom:4px}
+  main{padding:16px 14px 120px}
+  #toast{bottom:96px}
+  .login-card .ring{width:140px;height:140px}
+  .theme-login{top:12px;right:12px}
+  .sec{font-size:1.3rem}
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes rise{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeUp{from{transform:translateY(18px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes leave{to{opacity:0;transform:translateY(-20px) scale(.94);filter:blur(6px)}}
+@keyframes drop{from{transform:translateY(-110%)}to{transform:none}}
+@keyframes pop{0%{transform:scale(.3) rotate(-14deg);opacity:0}70%{transform:scale(1.06) rotate(2deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes modalIn{from{transform:translateY(30px) scale(.94);opacity:0;filter:blur(6px)}to{transform:none;opacity:1;filter:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes load{to{width:100%}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes moonFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes cloud{from{transform:translateX(-50vw)}to{transform:translateX(150vw)}}
+@keyframes shoot{0%{opacity:0;transform:translate(0,0) rotate(18deg)}1%{opacity:1}7%{opacity:0;transform:translate(55vw,18vw) rotate(18deg)}100%{opacity:0;transform:translate(55vw,18vw) rotate(18deg)}}
+@keyframes flick{0%,100%{opacity:.7}45%{opacity:.7}50%{opacity:.1}55%{opacity:.7}80%{opacity:.25}}
+@keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(var(--dx),var(--dy))}}
+@keyframes blink{0%,100%{opacity:.15}50%{opacity:1}}
+@keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-5%,3%)}40%{transform:translate(3%,-4%)}60%{transform:translate(-3%,5%)}80%{transform:translate(4%,2%)}100%{transform:translate(0,0)}}
+@keyframes bubble{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-70px);opacity:0}}
+@keyframes breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15)}}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes ping{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 70%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@keyframes zz{0%{opacity:0;transform:translate(0,0) scale(.6)}30%{opacity:1}100%{opacity:0;transform:translate(16px,-30px) scale(1.2)}}
+@keyframes starPop{0%{transform:scale(1)}50%{transform:scale(1.45) rotate(10deg)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- ============ CENÁRIO NOTURNO ============ -->
+<div id="sky" aria-hidden="true">
+  <div id="stars"></div>
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="moon"></div>
+  <div class="shooting"></div>
+  <svg class="city" id="city" preserveAspectRatio="xMidYMax slice"></svg>
+  <div id="fireflies"></div>
+</div>
+<div class="grain" aria-hidden="true"></div>
+
+<!-- ============ LOGIN ============ -->
+<section id="login">
+  <button class="ghost small theme-login" data-act="theme">◐ Tema P&amp;B</button>
+  <div class="login-card card">
+    <div class="ring"><img src="assets/logo-empresa.jpg" alt="Furrys Company"></div>
+    <h1>Furrys Company</h1>
+    <p class="tagline">leite quentinho para noites calmas ☾</p>
+    <form data-form="login" autocomplete="on">
+      <label>Usuário<input name="user" autocomplete="username" required></label>
+      <label>Senha<input name="pass" type="password" autocomplete="current-password" required></label>
+      <p class="err" id="login-err"></p>
+      <button type="submit" class="full">Entrar</button>
+    </form>
+    <p class="hint">Teste — ADM: admin / admin123<br>Funcionários: ana / ana123 · bruno / bruno123 · carla / carla123<br>Clientes: lucas / lucas123 · mia / mia123</p>
+  </div>
+</section>
+
+<!-- ============ APP (ADM, FUNCIONÁRIO e CLIENTE) ============ -->
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="brand">
+      <div class="ring"><img id="app-logo" src="" alt=""></div>
+      <div><strong id="app-title"></strong><span class="muted">Furrys Company</span></div>
+    </div>
+    <div class="top-actions">
+      <span class="pill clock" id="clock"></span>
+      <span class="pill" id="stock-pill"></span>
+      <button class="icon hidden" data-act="notif" title="Notificações" id="bell">🔔<span class="badge hidden" id="bell-badge">0</span></button>
+      <button class="ghost small" data-act="theme">◐ P&amp;B</button>
+      <button class="small danger" data-act="logout">Sair</button>
+    </div>
+  </header>
+  <div class="tabs-wrap"><nav class="tabs" id="tabs"></nav></div>
+  <main id="view"></main>
+</div>
+
+<div id="splash"><div class="ring"><img id="splash-img" src="" alt=""></div><p class="kicker" id="splash-kicker"></p><h2 id="splash-text"></h2><div class="track"></div></div>
+<div id="modal-root"></div>
+<div id="toast"></div>
+
+<script>
+/* ================== DADOS ================== */
+const KEY = 'furrys_db_v1';
+const SABORES = {padrao:'Padrão', tutti:'Tutti-frutti', chocolate:'Chocolate'};
+const SEED = {
+  users: [
+    {id:'u1', username:'admin', password:'admin123', role:'admin', name:'Administrador', bio:'Responsável pela gestão da Furrys Company.', photo:''},
+    {id:'u2', username:'ana',   password:'ana123',   role:'employee', name:'Ana Lobo',     bio:'Cuida da ordenha e do controle de qualidade.', photo:'', avaliacoes:[]},
+    {id:'u3', username:'bruno', password:'bruno123', role:'employee', name:'Bruno Raposo', bio:'Responsável por compras e fornecedores.', photo:'', avaliacoes:[]},
+    {id:'u4', username:'carla', password:'carla123', role:'employee', name:'Carla Felina', bio:'Atendimento e logística de entregas.', photo:'', avaliacoes:[]},
+    {id:'u5', username:'lucas', password:'lucas123', role:'client', name:'Lucas Cauda', bio:'Adora leite gelado.', photo:'', saldo:999},
+    {id:'u6', username:'mia',   password:'mia123',   role:'client', name:'Mia Focinho', bio:'', photo:'', saldo:999}
+  ],
+  stock: {padrao:48, tutti:0, chocolate:0},
+  precos: {padrao:5, tutti:6, chocolate:7},
+  requests: [],
+  orders: [],
+  notifications: []
+};
+
+// Carrega os dados e migra versões antigas (estoque numérico, usuários novos)
+function loadDB(){
+  let d = null;
+  try{ const s = localStorage.getItem(KEY); if(s) d = JSON.parse(s); }catch(e){}
+  if(!d) return JSON.parse(JSON.stringify(SEED));
+  if(typeof d.stock === 'number') d.stock = {padrao:d.stock, tutti:0, chocolate:0};
+  d.precos = d.precos || JSON.parse(JSON.stringify(SEED.precos));
+  d.orders = d.orders || [];
+  SEED.users.forEach(su => { if(!d.users.some(u => u.id === su.id)) d.users.push(JSON.parse(JSON.stringify(su))); });
+  d.users.forEach(u => {
+    if(u.role === 'employee' && !u.avaliacoes) u.avaliacoes = [];
+    if(u.role === 'client' && u.saldo == null) u.saldo = 999;
+  });
+  return d;
+}
+let db = loadDB();
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+
+let sid = null;          // id do usuário logado (por aba)
+let tab = null;          // aba atual
+const meU = () => byId(sid);
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ================== HELPERS ================== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate = d => new Date(d).toLocaleString('pt-BR');
+const money = v => Number(v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const usd = v => 'US$ ' + Number(v||0).toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+const uid = () => Math.random().toString(36).slice(2,10) + Date.now().toString(36);
+const byId = id => db.users.find(u => u.id === id);
+const employees = () => db.users.filter(u => u.role === 'employee');
+const notify = text => db.notifications.unshift({id:uid(), text, criadoEm:Date.now(), lida:false});
+const starsTxt = n => `<span class="stars-r">${'★'.repeat(n)}${'☆'.repeat(5-n)}</span>`;
+const rnd = (a, b) => a + Math.random() * (b - a);
+
+function saudacao(){
+  const h = new Date().getHours();
+  return h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite';
+}
+
+function mediaNotas(u){
+  const a = u.avaliacoes || [];
+  return a.length ? a.reduce((s,x) => s + x, 0) / a.length : null;
+}
+function notaTxt(u){
+  const m = mediaNotas(u), n = (u.avaliacoes||[]).length;
+  if(m == null) return 'Sem avaliações ainda';
+  return `★ ${m.toFixed(1).replace('.',',')} (${n} avaliaç${n > 1 ? 'ões' : 'ão'})`;
+}
+
+function avatar(u, cls=''){
+  if(u.photo) return `<img class="avatar ${cls}" src="${u.photo}" alt="">`;
+  const ini = (u.name||'?').split(' ').filter(Boolean).map(p=>p[0]).slice(0,2).join('').toUpperCase();
+  return `<div class="avatar ${cls}">${esc(ini)}</div>`;
+}
+
+function empty(msg){
+  return `<div class="card empty"><div class="zz">☾<span>z</span><span>z</span><span>z</span></div><p class="muted">${msg}</p></div>`;
+}
+
+function bottle(k){
+  const s = db.stock[k];
+  const lvl = s <= 0 ? 0 : Math.max(10, Math.min(100, s));
+  return `<div class="bottle-wrap"><div class="neck"></div><div class="bottle">
+    <div class="liquid ${k}" style="--lvl:${lvl}%"><i></i><i></i><i></i></div></div></div>`;
+}
+
+function starPicker(){
+  const p = uid();
+  return `<div class="field-title">Nota</div><div class="star-pick">${[5,4,3,2,1].map(n =>
+    `<input type="radio" id="${p}${n}" name="nota" value="${n}" ${n === 5 ? 'checked' : ''}><label for="${p}${n}" title="${n} estrela(s)">★</label>`).join('')}</div>`;
+}
+
+function toast(msg){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+function openModal(title, body){
+  $('#modal-root').innerHTML = `<div class="backdrop" data-close><div class="modal card" role="dialog" aria-modal="true">
+    <div class="mhead"><h3>${esc(title)}</h3><button class="ghost small" data-close>✕</button></div>${body}</div></div>`;
+  const first = $('#modal-root').querySelector('textarea, input:not([type=radio]):not([type=file])');
+  if(first) setTimeout(() => first.focus(), 300);
+}
+function closeModal(){ $('#modal-root').innerHTML = ''; }
+
+// Faíscas de comemoração a partir de um elemento
+function burst(el){
+  if(REDUCED || !el) return;
+  const r = el.getBoundingClientRect(), x = r.left + r.width/2, y = r.top + r.height/2;
+  const colors = ['#ffffff','#ffd59a','#b39dff','#f6a6c1','#7fd1c7','#8fd3ff'];
+  for(let i = 0; i < 22; i++){
+    const s = document.createElement('span');
+    s.className = 'spark';
+    const c = document.body.classList.contains('pb') ? '#fff' : colors[i % colors.length];
+    s.style.cssText = `left:${x}px;top:${y}px;background:${c};color:${c}`;
+    document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = rnd(45, 120);
+    s.animate([
+      {transform:'translate(-50%,-50%) scale(1)', opacity:1},
+      {transform:`translate(calc(-50% + ${Math.cos(a)*d}px), calc(-50% + ${Math.sin(a)*d + 30}px)) scale(0)`, opacity:0}
+    ], {duration:rnd(700, 1200), easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish = () => s.remove();
+  }
+}
+
+// Números que sobem/descem animados do valor anterior até o novo
+const lastCount = {};
+function countUps(root){
+  root.querySelectorAll('[data-count]').forEach(el => {
+    const to = parseFloat(el.dataset.count), key = el.dataset.key || '', isUsd = el.dataset.fmt === 'usd';
+    const from = key in lastCount ? lastCount[key] : 0;
+    lastCount[key] = to;
+    const show = v => el.textContent = isUsd ? usd(v) : Math.round(v);
+    if(REDUCED || from === to){ show(to); return; }
+    const t0 = performance.now(), dur = 1000;
+    const step = now => {
+      const p = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+      show(from + (to - from) * e);
+      if(p < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+}
+
+function readPhoto(file){
+  return new Promise((res, rej) => {
+    if(!file) return res('');
+    const r = new FileReader();
+    r.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const S = 256, c = document.createElement('canvas');
+        c.width = c.height = S;
+        const m = Math.min(img.width, img.height);
+        c.getContext('2d').drawImage(img, (img.width-m)/2, (img.height-m)/2, m, m, 0, 0, S, S);
+        res(c.toDataURL('image/jpeg', .85));
+      };
+      img.onerror = rej; img.src = r.result;
+    };
+    r.onerror = rej; r.readAsDataURL(file);
+  });
+}
+
+function setPB(on){
+  document.body.classList.toggle('pb', on);
+  localStorage.setItem('furrys_pb', on ? '1' : '0');
+}
+
+/* ================== CENÁRIO ================== */
+function buildSky(){
+  // estrelas
+  let s = '';
+  const n = innerWidth < 760 ? 70 : 130;
+  for(let i = 0; i < n; i++){
+    const size = rnd(1, 2.8).toFixed(1);
+    s += `<span class="star" style="left:${rnd(0,100).toFixed(2)}%;top:${rnd(0,72).toFixed(2)}%;width:${size}px;height:${size}px;--d:${rnd(2.5,7).toFixed(1)}s;--dl:-${rnd(0,7).toFixed(1)}s"></span>`;
+  }
+  $('#stars').innerHTML = s;
+
+  // vaga-lumes
+  let f = '';
+  for(let i = 0; i < 16; i++){
+    f += `<span class="ff" style="left:${rnd(2,98).toFixed(1)}%;top:${rnd(45,95).toFixed(1)}%;--dx:${rnd(-80,80).toFixed(0)}px;--dy:${rnd(-70,40).toFixed(0)}px;--t:${rnd(10,20).toFixed(1)}s;--b:${rnd(2,4.5).toFixed(1)}s;--dl:-${rnd(0,10).toFixed(1)}s"></span>`;
+  }
+  $('#fireflies').innerHTML = f;
+
+  // cidade com janelas acesas
+  const W = 1600, H = 260;
+  const layer = (cls, minH, maxH, winProb) => {
+    let x = -10, out = '';
+    while(x < W){
+      const w = rnd(50, 120), h = rnd(minH, maxH), y = H - h;
+      out += `<rect x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${w.toFixed(0)}" height="${h.toFixed(0)}" rx="3" class="${cls}"/>`;
+      if(winProb){
+        for(let wy = y + 14; wy < H - 16; wy += 20){
+          for(let wx = x + 10; wx < x + w - 14; wx += 16){
+            if(Math.random() < winProb){
+              const fl = Math.random() < .18 ? ' flick' : '';
+              out += `<rect x="${wx.toFixed(0)}" y="${wy.toFixed(0)}" width="7" height="10" rx="1.5" class="win${fl}" style="animation-delay:-${rnd(0,6).toFixed(1)}s"/>`;
+            }
+          }
+        }
+      }
+      x += w + rnd(2, 14);
+    }
+    return out;
+  };
+  const city = $('#city');
+  city.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  city.innerHTML = layer('bld-far', 110, 250, 0) + layer('bld', 60, 190, .22);
+}
+
+function updateClock(){
+  const d = new Date();
+  $('#clock').textContent = '☾ ' + d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+}
+
+/* ================== LOGIN E ENTRADA ================== */
+function doLogin(f){
+  const u = f.user.value.trim().toLowerCase(), p = f.pass.value;
+  const found = db.users.find(x => x.username === u && x.password === p);
+  const card = document.querySelector('.login-card');
+  if(!found){
+    $('#login-err').textContent = 'Usuário ou senha incorretos.';
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    return;
+  }
+  $('#login-err').textContent = '';
+  sid = found.id;
+  sessionStorage.setItem('furrys_uid', found.id);
+  enterArea(found);
+}
+
+const AREAS = {
+  admin:    {cls:'adm',  logo:'assets/logo-adm.jpg',          title:'Área do Administrador'},
+  employee: {cls:'func', logo:'assets/logo-funcionarios.jpg', title:'Área do Funcionário'},
+  client:   {cls:'cli',  logo:'assets/logo-clientes.jpg',     title:'Área do Cliente'}
+};
+
+function enterArea(user){
+  const area = AREAS[user.role];
+  const sp = $('#splash');
+  $('#splash-img').src = area.logo;
+  $('#splash-kicker').textContent = area.title;
+  $('#splash-text').textContent = `${saudacao()}, ${user.name} ☾`;
+  $('#login').classList.add('leaving');
+  sp.className = area.cls;
+  void sp.offsetWidth;
+  sp.classList.add('show');
+  setTimeout(() => {
+    startApp();
+    $('#app').classList.add('enter');
+    sp.classList.remove('show');
+  }, REDUCED ? 300 : 2700);
+}
+
+function startApp(){
+  const role = meU().role, area = AREAS[role];
+  document.body.dataset.role = area.cls;
+  $('#login').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  $('#app-logo').src = area.logo;
+  $('#app-title').textContent = area.title;
+  $('#stock-pill').classList.toggle('hidden', role === 'employee');
+  $('#bell').classList.toggle('hidden', role !== 'admin');
+  // [aba, rótulo, rótulo curto (mobile), ícone]
+  const items = {
+    admin:    [['funcs','Funcionários','Equipe','👥'],['perfil','Meu perfil','Perfil','🙂'],['estoque','Estoque','Estoque','🥛'],
+               ['req','Requisições','Reposição','📋'],['pedidos','Pedidos','Pedidos','📦'],['notif','Notificações','Avisos','🔔']],
+    employee: [['perfil','Meu perfil','Perfil','🙂'],['req','Requisições','Reposição','📋'],['pedidos','Entregas','Entregas','🚚']],
+    client:   [['loja','Loja','Loja','🛒'],['pedidos','Meus pedidos','Pedidos','📦'],['perfil','Meu perfil','Perfil','🙂']]
+  }[role];
+  $('#tabs').innerHTML = '<span class="tab-ind" id="tab-ind"></span>' +
+    items.map(([k,l,s,i]) => `<button class="tab" data-tab="${k}" title="${l}"><span class="ti">${i}</span><span class="tl">${l}</span><span class="ts">${s}</span></button>`).join('');
+  tab = {admin:'funcs', employee:'perfil', client:'loja'}[role];
+  updateClock();
+  renderView();
+}
+
+/* ================== RENDER ================== */
+function moveInd(){
+  const a = document.querySelector('.tab.active'), ind = $('#tab-ind');
+  if(!a || !ind) return;
+  ind.style.width = a.offsetWidth + 'px';
+  ind.style.transform = `translateX(${a.offsetLeft}px)`;
+  a.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+
+function updateHeader(){
+  if(!sid) return;
+  const u = meU();
+  if(u.role === 'admin'){
+    const s = db.stock;
+    $('#stock-pill').textContent = `🥛 ${s.padrao} · ${s.tutti} · ${s.chocolate}`;
+    $('#stock-pill').title = `Padrão ${s.padrao} · Tutti-frutti ${s.tutti} · Chocolate ${s.chocolate}`;
+    const n = db.notifications.filter(x => !x.lida).length;
+    const b = $('#bell-badge');
+    b.textContent = n; b.classList.toggle('hidden', !n);
+  } else if(u.role === 'client'){
+    $('#stock-pill').textContent = '💵 ' + usd(u.saldo);
+  }
+}
+
+function renderView(){
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  const map = {funcs:viewFuncs, perfil:viewPerfil, estoque:viewEstoque, req:viewReq,
+               pedidos:viewPedidos, notif:viewNotif, loja:viewLoja};
+  const v = $('#view');
+  v.innerHTML = map[tab]();
+  v.querySelectorAll('.card').forEach((c, i) => c.style.setProperty('--i', i));
+  countUps(v);
+  updateHeader();
+  moveInd();
+}
+
+/* --- Funcionários (ADM) --- */
+function viewFuncs(){
+  return `<h2 class="sec">Funcionários</h2>
+  <p class="muted sec-sub">Veja e edite o perfil de cada funcionário.</p>
+  <div class="grid">${employees().map(e => `
+    <div class="card emp lift">
+      ${avatar(e)}
+      <h3>${esc(e.name)}</h3>
+      <small class="muted">@${esc(e.username)} · ${notaTxt(e)}</small>
+      <p>${esc(e.bio) || '<em class="muted">Sem bio</em>'}</p>
+      <button class="small" data-act="edit-emp" data-id="${e.id}">Editar perfil</button>
+    </div>`).join('')}</div>`;
+}
+
+function editEmp(id){
+  const e = byId(id);
+  openModal('Editar funcionário', `
+  <form data-form="emp" data-id="${e.id}">
+    <div class="photo-row"><div class="pv">${avatar(e,'big')}</div>
+      <div style="flex:1;min-width:180px"><label>Foto de perfil<input type="file" accept="image/*" data-photo></label></div></div>
+    <label>Nome<input name="nome" value="${esc(e.name)}" required></label>
+    <label>Bio<textarea name="bio">${esc(e.bio)}</textarea></label>
+    <div class="actions"><button type="button" class="ghost" data-close>Cancelar</button><button type="submit">Salvar</button></div>
+  </form>`);
+}
+
+/* --- Perfil (todos) --- */
+function viewPerfil(){
+  const u = meU();
+  return `<div class="narrow">
+  <h2 class="sec">Meu perfil</h2>
+  <p class="muted sec-sub">${u.role === 'employee' ? `Avaliação dos clientes: <b>${notaTxt(u)}</b>` : 'Personalize como os outros veem você.'}</p>
+  <div class="card">
+  <form data-form="perfil">
+    <div class="photo-row"><div class="pv">${avatar(u,'big')}</div>
+      <div style="flex:1;min-width:180px"><label>Foto de perfil<input type="file" accept="image/*" data-photo></label></div></div>
+    <label>Nome<input name="nome" value="${esc(u.name)}" required></label>
+    <label>Bio<textarea name="bio">${esc(u.bio)}</textarea></label>
+    <div class="actions"><button type="submit">Salvar perfil</button></div>
+  </form></div></div>`;
+}
+
+/* --- Estoque e preços (ADM) --- */
+function viewEstoque(){
+  const emps = employees();
+  const sabores = Object.keys(SABORES);
+  return `<h2 class="sec">Estoque e preços</h2>
+  <p class="muted sec-sub">Caixas de leite por sabor. O nível da garrafa mostra o estoque (cheia a partir de 100 caixas).</p>
+  <div class="grid">${sabores.map(k => `
+    <div class="card flavor lift">
+      ${bottle(k)}
+      <h3>${SABORES[k]}</h3>
+      <strong class="big-num" data-count="${db.stock[k]}" data-key="stock-${k}">${db.stock[k]}</strong>
+      <span class="muted">caixas · ${usd(db.precos[k])}/caixa</span>
+    </div>`).join('')}</div>
+  <div class="two" style="margin-top:18px">
+    <div class="card">
+      <h3>Preço por caixa (US$)</h3>
+      <form data-form="precos">
+        ${sabores.map(k => `<label>${SABORES[k]}<input name="${k}" type="number" min="0" step="0.01" value="${db.precos[k]}" required></label>`).join('')}
+        <div class="actions"><button type="submit">Salvar preços</button></div>
+      </form>
+    </div>
+    <div class="card">
+      <h3>Pedir caixas a um funcionário</h3>
+      ${emps.length ? `
+      <form data-form="pedir">
+        <label>Funcionário<select name="emp" required>${emps.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label>
+        <label>Sabor<select name="sabor">${sabores.map(k=>`<option value="${k}">${SABORES[k]}</option>`).join('')}</select></label>
+        <label>Quantidade de caixas<input name="qtd" type="number" min="1" value="10" required></label>
+        <label>Mensagem<input name="msg" placeholder="Ex.: reposição até sexta"></label>
+        <div class="actions"><button type="submit">Enviar requisição</button></div>
+      </form>` : '<p class="muted">Nenhum funcionário cadastrado.</p>'}
+    </div>
+  </div>`;
+}
+
+/* --- Requisições (ADM vê todas; FUNCIONÁRIO vê as suas) --- */
+const STATUS = {pendente:'Pendente', recusada:'Recusada', aguardando:'Aguardando avaliação', avaliada:'Avaliada'};
+
+function viewReq(){
+  const admin = meU().role === 'admin';
+  const title = admin ? 'Requisições' : 'Minhas requisições';
+  const sub = admin ? 'Pedidos de reposição enviados aos funcionários.' : 'Pedidos de reposição do administrador para você.';
+  const list = admin ? db.requests : db.requests.filter(r => r.empId === sid);
+  return `<h2 class="sec">${title}</h2><p class="muted sec-sub">${sub}</p>` +
+    (list.length ? `<div class="stack">${list.map(r => reqCard(r, admin)).join('')}</div>` : empty('Nenhuma requisição por enquanto. Tudo calmo por aqui.'));
+}
+
+function reqCard(r, admin){
+  const emp = byId(r.empId);
+  const sabor = SABORES[r.sabor || 'padrao'];
+  let h = `<div class="card">
+    <div class="req-head">
+      <div class="who">${avatar(emp)}<div><strong>${esc(emp.name)}</strong><br><small class="muted">${fmtDate(r.criadoEm)}</small></div></div>
+      <span class="st st-${r.status}">${STATUS[r.status]}</span>
+    </div>
+    <p><b>Caixas solicitadas:</b> ${r.qtdSolicitada} de ${sabor}</p>`;
+  if(r.msg) h += `<p class="muted">Mensagem do administrador: ${esc(r.msg)}</p>`;
+
+  if(r.status === 'pendente' && !admin){
+    h += `<div class="actions">
+      <button class="danger" data-act="recusar" data-id="${r.id}">Recusar</button>
+      <button data-act="aceitar" data-id="${r.id}">Aceitar</button></div>`;
+  }
+  if(r.status === 'recusada'){
+    h += `<div class="motivo"><b>Motivo da recusa:</b> ${esc(r.motivo)}</div>`;
+  }
+  if(r.status === 'aguardando' || r.status === 'avaliada'){
+    h += `<div class="motivo"><b>Pedido ao fornecedor:</b> ${r.pedido.qtd} caixas · ${money(r.pedido.valor)}<br>
+      <b>Sobre o fornecedor:</b> ${esc(r.pedido.comentario) || '—'}</div>`;
+  }
+  if(r.status === 'avaliada'){
+    h += `<div class="avaliacao"><b>Avaliação do serviço:</b> ${starsTxt(r.avaliacao.nota)}<br>${esc(r.avaliacao.comentario)}</div>`;
+  }
+  if(r.status === 'aguardando' && admin){
+    h += `<div class="actions"><button data-act="avaliar" data-id="${r.id}">Avaliar serviço</button></div>`;
+  }
+  return h + `</div>`;
+}
+
+function aceitarModal(id){
+  const r = db.requests.find(x => x.id === id);
+  openModal('Aceitar requisição', `
+  <form data-form="aceitar" data-id="${r.id}">
+    <p class="muted">Informe o pedido que você fez com o fornecedor.</p>
+    <label>Quantidade de caixas encomendadas<input name="qtd" type="number" min="1" value="${r.qtdSolicitada}" required></label>
+    <label>Valor do pedido (R$)<input name="valor" type="number" min="0" step="0.01" required></label>
+    <label>O que você achou do fornecedor?<textarea name="comentario" required></textarea></label>
+    <div class="actions"><button type="button" class="ghost" data-close>Cancelar</button><button type="submit">Enviar ao administrador</button></div>
+  </form>`);
+}
+
+function recusarModal(id){
+  openModal('Recusar requisição', `
+  <form data-form="recusar" data-id="${id}">
+    <p class="muted">Explique o motivo da recusa. O administrador será notificado.</p>
+    <label>Motivo<textarea name="motivo" required></textarea></label>
+    <div class="actions"><button type="button" class="ghost" data-close>Cancelar</button><button type="submit" class="danger">Confirmar recusa</button></div>
+  </form>`);
+}
+
+function avaliarModal(id){
+  const r = db.requests.find(x => x.id === id), emp = byId(r.empId);
+  openModal('Avaliar serviço de ' + emp.name, `
+  <form data-form="avaliar" data-id="${r.id}">
+    <div class="motivo"><b>${r.pedido.qtd}</b> caixas de ${SABORES[r.sabor || 'padrao']} · ${money(r.pedido.valor)}<br>
+      <b>Fornecedor:</b> ${esc(r.pedido.comentario) || '—'}</div>
+    ${starPicker()}
+    <label>O que você achou do serviço?<textarea name="comentario" required></textarea></label>
+    <div class="actions"><button type="button" class="ghost" data-close>Cancelar</button><button type="submit">Concluir avaliação</button></div>
+  </form>`);
+}
+
+/* --- Loja (CLIENTE) --- */
+function viewLoja(){
+  const u = meU();
+  return `<h2 class="sec">Loja de leite furry</h2>
+  <p class="muted sec-sub">Saldo: <b data-count="${u.saldo}" data-key="saldo-${u.id}" data-fmt="usd">${usd(u.saldo)}</b> em dólares hipotéticos. Depois da compra, um funcionário é sorteado para encomendar e enviar o seu leite.</p>
+  <div class="grid">${Object.keys(SABORES).map(k => {
+    const out = db.stock[k] <= 0;
+    return `<div class="card prod lift">
+      ${bottle(k)}
+      <h3>Leite ${SABORES[k]}</h3>
+      <p class="muted" style="margin:2px 0">${out ? 'Esgotado no momento' : db.stock[k] + ' caixas disponíveis'}</p>
+      <p class="preco">${usd(db.precos[k])} <small class="muted">/ caixa</small></p>
+      ${out ? '<button disabled class="full">Esgotado</button>' : `
+      <form data-form="comprar" data-sabor="${k}">
+        <label>Quantidade de caixas<input name="qtd" type="number" min="1" max="${db.stock[k]}" value="1" required></label>
+        <div class="actions" style="margin-top:12px"><button type="submit" class="full">Comprar</button></div>
+      </form>`}
+    </div>`;
+  }).join('')}</div>`;
+}
+
+/* --- Pedidos (ADM: todos | FUNCIONÁRIO: os que deve entregar | CLIENTE: os seus) --- */
+const ST_ORDER = {encomendar:'Aguardando envio', enviado:'Enviado', recebido:'Recebido e avaliado'};
+
+function viewPedidos(){
+  const role = meU().role;
+  const list = role === 'admin' ? db.orders
+             : role === 'employee' ? db.orders.filter(o => o.empId === sid)
+             : db.orders.filter(o => o.clienteId === sid);
+  const title = role === 'admin' ? 'Pedidos de clientes'
+              : role === 'employee' ? 'Pedidos para entregar' : 'Meus pedidos';
+  const sub = role === 'admin' ? 'Compras feitas pelos clientes e quem foi sorteado para entregar.'
+            : role === 'employee' ? 'Compras de clientes em que você foi sorteado para encomendar e enviar.'
+            : 'Acompanhe suas compras e avalie quem entregou.';
+  const r = role === 'admin' ? 'adm' : role === 'employee' ? 'emp' : 'cli';
+  return `<h2 class="sec">${title}</h2><p class="muted sec-sub">${sub}</p>` +
+    (list.length ? `<div class="stack">${list.map(o => orderCard(o, r)).join('')}</div>` : empty('Nenhum pedido ainda. A noite está tranquila.'));
+}
+
+function orderCard(o, role){
+  const cli = byId(o.clienteId), emp = byId(o.empId);
+  let h = `<div class="card">
+    <div class="req-head">
+      <div class="who">${avatar(cli)}<div><strong>${esc(cli.name)}</strong><br><small class="muted">${fmtDate(o.criadoEm)}</small></div></div>
+      <span class="st st-${o.status}">${ST_ORDER[o.status]}</span>
+    </div>
+    <p><b>${o.qtd}</b> caixa(s) de leite ${SABORES[o.sabor]} · ${usd(o.total)}</p>
+    <p class="muted">Entrega por: ${esc(emp.name)}</p>`;
+  if(role === 'emp' && o.status === 'encomendar'){
+    h += `<div class="actions"><button data-act="enviar-pedido" data-id="${o.id}">Encomendar e enviar</button></div>`;
+  }
+  if(role === 'cli' && o.status === 'enviado'){
+    h += `<div class="actions"><button data-act="receber" data-id="${o.id}">Recebi o leite e quero avaliar</button></div>`;
+  }
+  if(o.status === 'recebido'){
+    h += `<div class="avaliacao"><b>Avaliação do cliente:</b> ${starsTxt(o.avaliacao.nota)}<br>${esc(o.avaliacao.comentario) || 'Sem comentário.'}</div>`;
+  }
+  return h + `</div>`;
+}
+
+function receberModal(id){
+  const o = db.orders.find(x => x.id === id);
+  openModal('Recebimento e avaliação', `
+  <form data-form="receber" data-id="${id}">
+    <p class="muted">Confirme que recebeu o leite e avalie ${esc(byId(o.empId).name)}, que fez a entrega.</p>
+    ${starPicker()}
+    <label>Comentário (opcional)<textarea name="comentario"></textarea></label>
+    <div class="actions"><button type="button" class="ghost" data-close>Cancelar</button><button type="submit">Confirmar recebimento</button></div>
+  </form>`);
+}
+
+/* --- Notificações (ADM) --- */
+function viewNotif(){
+  const n = db.notifications;
+  return `<div class="notif-head"><h2 class="sec">Notificações</h2>
+    ${n.some(x=>!x.lida) ? '<button class="ghost small" data-act="read-all">Marcar todas como lidas</button>' : ''}</div>
+    <p class="muted sec-sub">Toque numa notificação para marcar como lida.</p>
+  ${n.length ? `<div class="stack">${n.map(x => `
+    <div class="card notif lift ${x.lida ? '' : 'unread'}" data-act="read-notif" data-id="${x.id}">
+      <p>${esc(x.text)}</p><small class="muted">${fmtDate(x.criadoEm)}</small>
+    </div>`).join('')}</div>` : empty('Nenhuma notificação. Só o silêncio da noite.')}`;
+}
+
+/* ================== EVENTOS ================== */
+document.addEventListener('click', e => {
+  if(e.target.hasAttribute('data-close')) return closeModal();
+  const t = e.target.closest('[data-tab],[data-act]');
+  if(!t) return;
+  if(t.dataset.tab){ tab = t.dataset.tab; return renderView(); }
+  const id = t.dataset.id;
+  switch(t.dataset.act){
+    case 'logout': sessionStorage.removeItem('furrys_uid'); location.reload(); break;
+    case 'theme': setPB(!document.body.classList.contains('pb')); break;
+    case 'notif': tab = 'notif'; renderView(); break;
+    case 'edit-emp': editEmp(id); break;
+    case 'aceitar': aceitarModal(id); break;
+    case 'recusar': recusarModal(id); break;
+    case 'avaliar': avaliarModal(id); break;
+    case 'receber': receberModal(id); break;
+    case 'enviar-pedido': {
+      const o = db.orders.find(x => x.id === id);
+      if(!o || o.status !== 'encomendar') break;
+      burst(t);
+      o.status = 'enviado'; o.enviadoEm = Date.now();
+      notify(`${byId(o.empId).name} encomendou e enviou ${o.qtd} caixa(s) de ${SABORES[o.sabor]} para ${byId(o.clienteId).name}.`);
+      save(); renderView();
+      toast('Pedido enviado! Aguardando o cliente confirmar o recebimento');
+      break;
+    }
+    case 'read-notif': {
+      const n = db.notifications.find(x => x.id === id);
+      if(n && !n.lida){ n.lida = true; save(); renderView(); }
+      break;
+    }
+    case 'read-all': db.notifications.forEach(n => n.lida = true); save(); renderView(); break;
+  }
+});
+
+// Foto: converte para um quadrado pequeno e guarda no formulário
+document.addEventListener('change', async e => {
+  const inp = e.target;
+  if(!inp.matches('input[data-photo]')) return;
+  const f = inp.form;
+  try{
+    const url = await readPhoto(inp.files[0]);
+    if(url){
+      f.dataset.photo = url;
+      f.querySelector('.pv').innerHTML = `<img class="avatar big" src="${url}" alt="">`;
+    }
+  }catch(err){ toast('Não foi possível usar essa imagem'); }
+});
+
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, k = f.dataset.form, btn = e.submitter;
+
+  if(k === 'login') return doLogin(f);
+
+  if(k === 'emp'){
+    const u = byId(f.dataset.id);
+    u.name = f.nome.value.trim() || u.name;
+    u.bio = f.bio.value.trim();
+    if(f.dataset.photo) u.photo = f.dataset.photo;
+    burst(btn); save(); closeModal(); renderView();
+    return toast('Perfil do funcionário atualizado');
+  }
+
+  if(k === 'perfil'){
+    const u = meU();
+    u.name = f.nome.value.trim() || u.name;
+    u.bio = f.bio.value.trim();
+    if(f.dataset.photo) u.photo = f.dataset.photo;
+    burst(btn); save(); renderView();
+    return toast('Perfil salvo');
+  }
+
+  if(k === 'precos'){
+    for(const s of Object.keys(SABORES)){
+      const v = parseFloat(f[s].value);
+      if(!isNaN(v) && v >= 0) db.precos[s] = v;
+    }
+    burst(btn); save(); renderView();
+    return toast('Preços atualizados');
+  }
+
+  if(k === 'pedir'){
+    const qtd = parseInt(f.qtd.value, 10);
+    if(!(qtd > 0)) return toast('Informe uma quantidade válida');
+    db.requests.unshift({id:uid(), empId:f.emp.value, sabor:f.sabor.value, qtdSolicitada:qtd,
+      msg:f.msg.value.trim(), status:'pendente', criadoEm:Date.now()});
+    burst(btn); save(); renderView();
+    return toast('Requisição enviada ao funcionário');
+  }
+
+  if(k === 'aceitar'){
+    const r = db.requests.find(x => x.id === f.dataset.id);
+    const qtd = parseInt(f.qtd.value, 10), valor = parseFloat(f.valor.value);
+    if(!(qtd > 0) || isNaN(valor) || valor < 0) return toast('Confira a quantidade e o valor');
+    r.status = 'aguardando';
+    r.pedido = {qtd, valor, comentario: f.comentario.value.trim()};
+    notify(`${byId(r.empId).name} aceitou a requisição e encomendou ${qtd} caixas de ${SABORES[r.sabor||'padrao']} (${money(valor)}). Aguardando sua avaliação.`);
+    burst(btn); save(); closeModal(); renderView();
+    return toast('Pedido enviado ao administrador');
+  }
+
+  if(k === 'recusar'){
+    const r = db.requests.find(x => x.id === f.dataset.id);
+    const motivo = f.motivo.value.trim();
+    if(!motivo) return toast('Explique o motivo da recusa');
+    r.status = 'recusada'; r.motivo = motivo;
+    notify(`${byId(r.empId).name} recusou a requisição de ${r.qtdSolicitada} caixas. Motivo: ${motivo}`);
+    save(); closeModal(); renderView();
+    return toast('Recusa enviada ao administrador');
+  }
+
+  if(k === 'avaliar'){
+    const r = db.requests.find(x => x.id === f.dataset.id);
+    const nota = parseInt(f.nota.value, 10), comentario = f.comentario.value.trim();
+    if(!comentario) return toast('Escreva sua avaliação');
+    r.status = 'avaliada';
+    r.avaliacao = {nota, comentario};
+    const sabor = r.sabor || 'padrao';
+    db.stock[sabor] += r.pedido.qtd;     // estoque atualizado na hora
+    burst(btn); save(); closeModal(); renderView();
+    return toast(`Estoque de ${SABORES[sabor]} atualizado: +${r.pedido.qtd} caixas`);
+  }
+
+  if(k === 'comprar'){
+    const sabor = f.dataset.sabor, qtd = parseInt(f.qtd.value, 10), u = meU();
+    if(!(qtd > 0)) return toast('Quantidade inválida');
+    if(qtd > db.stock[sabor]) return toast('Estoque insuficiente deste sabor');
+    const total = +(qtd * db.precos[sabor]).toFixed(2);
+    if(total > u.saldo) return toast('Saldo insuficiente para esta compra');
+    const emps = employees();
+    if(!emps.length) return toast('Nenhum funcionário disponível para entregar');
+    const emp = emps[Math.floor(Math.random() * emps.length)];   // sorteio do funcionário
+    u.saldo = +(u.saldo - total).toFixed(2);
+    db.stock[sabor] -= qtd;
+    db.orders.unshift({id:uid(), clienteId:u.id, empId:emp.id, sabor, qtd, total,
+      status:'encomendar', criadoEm:Date.now()});
+    notify(`${u.name} comprou ${qtd} caixa(s) de leite ${SABORES[sabor]} (${usd(total)}). Sorteado: ${emp.name}.`);
+    burst(btn); save(); renderView();
+    return toast(`Compra feita! Sorteio da entrega: ${emp.name}`);
+  }
+
+  if(k === 'receber'){
+    const o = db.orders.find(x => x.id === f.dataset.id);
+    const nota = parseInt(f.nota.value, 10), comentario = f.comentario.value.trim();
+    o.status = 'recebido';
+    o.avaliacao = {nota, comentario};
+    byId(o.empId).avaliacoes.push(nota);   // nota vai para o perfil do funcionário
+    burst(btn); save(); closeModal(); renderView();
+    return toast('Recebimento confirmado. Obrigado pela avaliação!');
+  }
+});
+
+// Sincroniza entre abas do mesmo navegador (ex.: compra do cliente aparece na hora para o ADM)
+window.addEventListener('storage', e => {
+  if(e.key !== KEY || !e.newValue) return;
+  db = loadDB();
+  if(!sid || !byId(sid)) return;
+  if(!$('#modal-root').innerHTML && ['estoque','req','notif','pedidos','loja'].includes(tab)) renderView();
+  else updateHeader();
+});
+window.addEventListener('resize', moveInd);
+if(document.fonts) document.fonts.ready.then(moveInd);
+
+/* ================== INÍCIO ================== */
+buildSky();
+setInterval(updateClock, 15000);
+if(localStorage.getItem('furrys_pb') === '1') document.body.classList.add('pb');
+const savedId = sessionStorage.getItem('furrys_uid');
+if(savedId && byId(savedId)){ sid = savedId; startApp(); }
+</script>
+</body>
+</html>
